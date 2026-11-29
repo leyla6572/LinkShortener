@@ -14,3 +14,13 @@
 
 # Geçici dosyalar
 [Tt]emp/
+# Visual Studio
+.vs/
+
+# Build files
+**/bin/
+**/obj/
+
+# User-specific files
+*.user
+*.suo
