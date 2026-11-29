@@ -1,8 +1,54 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "LinkShortener";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold">LinkShortener</h1>
+        <p class="lead text-muted">
+            Uzun bağlantılarını saniyeler içinde kısalt!
+        </p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="card shadow-sm p-4">
+                <form asp-controller="Home" asp-action="Shorten" method="post">
+                    <div class="mb-3">
+                        <label for="originalUrl" class="form-label fw-semibold">
+                            Uzun URL adresini gir
+                        </label>
+
+                        <input type="url"
+                               class="form-control form-control-lg"
+                               id="originalUrl"
+                               name="originalUrl"
+                               placeholder="https://example.com/uzun-bir-link"
+                               required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        Linki Kısalt
+                    </button>
+                </form>
+
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger mt-3">
+                        @ViewBag.Error
+                    </div>
+                }
+
+                @if (ViewBag.ShortenedUrl != null)
+                {
+                    <div class="alert alert-success mt-3">
+                        <p class="mb-2">Kısa bağlantınız:</p>
+                        <a href="@ViewBag.ShortenedUrl">
+                            @ViewBag.ShortenedUrl
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
 </div>
