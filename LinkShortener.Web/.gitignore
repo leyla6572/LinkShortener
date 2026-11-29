@@ -1,0 +1,16 @@
+
+# Build sonuçlarý
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Kullanýcýya özel dosyalar
+*.userosscache
+*.sln.docstates
+
+# Geçici dosyalar
+[Tt]emp/

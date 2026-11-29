@@ -1,0 +1,30 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.9.34616.47
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LinkShortener.Web", "LinkShortener.Web.csproj", "{BFD92589-DFBE-4471-BD8E-BDB026291450}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Çözüm Öğeleri", "Çözüm Öğeleri", "{0492A55D-D68E-43E2-BE1E-70C205AE0355}"
+	ProjectSection(SolutionItems) = preProject
+		.gitignore = .gitignore
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{BFD92589-DFBE-4471-BD8E-BDB026291450}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BFD92589-DFBE-4471-BD8E-BDB026291450}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BFD92589-DFBE-4471-BD8E-BDB026291450}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BFD92589-DFBE-4471-BD8E-BDB026291450}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {11B2AA78-7901-40D4-A6F1-DBD95EE65CD5}
+	EndGlobalSection
+EndGlobal
