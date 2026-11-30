@@ -4,6 +4,7 @@ using LinkShortener.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
+using QRCoder;
 
 namespace LinkShortener.Web.Controllers
 {
@@ -24,7 +25,7 @@ namespace LinkShortener.Web.Controllers
         {
             return View();
         }
-
+       
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Shorten(string originalUrl)
@@ -60,7 +61,52 @@ namespace LinkShortener.Web.Controllers
 
             // Kýsa baðlantýyý oluþturma
             ViewBag.ShortenedUrl =
-                $"{Request.Scheme}://{Request.Host}/{shortCode}";
+             $"{Request.Scheme}://{Request.Host}/{shortCode}";
+
+            ViewBag.ShortCode = shortCode;
+
+            return View("Index");
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> GenerateQRCode(string shortCode)
+        {
+            // Kýsa baðlantýyý veritabanýnda bul
+            var url = await _context.Urls
+                .FirstOrDefaultAsync(u => u.ShortCode == shortCode);
+
+            if (url == null)
+            {
+                return NotFound("Kýsa baðlantý bulunamadý.");
+            }
+
+            // Kýsa URL oluþtur
+            string shortUrl = $"{Request.Scheme}://{Request.Host}/{shortCode}";
+
+            // QR kod oluþtur
+            using QRCodeGenerator qrGenerator = new QRCodeGenerator();
+            using QRCodeData qrCodeData = qrGenerator.CreateQrCode(
+                shortUrl,
+                QRCodeGenerator.ECCLevel.Q);
+
+            PngByteQRCode qrCode = new PngByteQRCode(qrCodeData);
+            byte[] qrCodeBytes = qrCode.GetGraphic(20);
+
+            // QR kodunu veritabanýna kaydet
+            var qrRecord = new QrcodeRecord
+            {
+                UrlId = url.Id,
+                QrCodeImage = qrCodeBytes,
+                CreatedAt = DateTime.Now
+            };
+
+            _context.QrcodeRecords.Add(qrRecord);
+            await _context.SaveChangesAsync();
+
+            // QR kod görselini kullanýcýya gönder
+            ViewBag.ShortenedUrl = shortUrl;
+            ViewBag.ShortCode = shortCode;
+            ViewBag.QrCodeBase64 = Convert.ToBase64String(qrCodeBytes);
 
             return View("Index");
         }
@@ -90,12 +136,40 @@ namespace LinkShortener.Web.Controllers
 
             _context.ClickLogs.Add(clickLog);
 
-            // Deðiþiklikleri veritabanýna kaydet
+            // Bugünün tarihini al
+            DateOnly today = DateOnly.FromDateTime(DateTime.Now);
+
+            // Bugüne ait istatistik kaydýný ara
+            var statistic = await _context.LinkStatistics
+                .FirstOrDefaultAsync(s =>
+                    s.UrlId == url.Id &&
+                    s.StatisticsDate == today);
+
+            if (statistic != null)
+            {
+                // Kayýt varsa týklama sayýsýný artýr
+                statistic.TotalClicks++;
+            }
+            else
+            {
+                // Kayýt yoksa yeni istatistik oluþtur
+                var newStatistic = new LinkStatistic
+                {
+                    UrlId = url.Id,
+                    StatisticsDate = today,
+                    TotalClicks = 1
+                };
+
+                _context.LinkStatistics.Add(newStatistic);
+            }
+
+            // Tüm deðiþiklikleri veritabanýna kaydet
             await _context.SaveChangesAsync();
 
             // Asýl adrese yönlendir
             return Redirect(url.OriginalUrl);
         }
+
         public IActionResult Privacy()
         {
             return View();

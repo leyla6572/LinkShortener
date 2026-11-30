@@ -1,5 +1,6 @@
 ﻿@{
     ViewData["Title"] = "LinkShortener";
+    
 }
 
 <div class="container mt-5">
@@ -43,11 +44,50 @@
                 {
                     <div class="alert alert-success mt-3">
                         <p class="mb-2">Kısa bağlantınız:</p>
+
                         <a href="@ViewBag.ShortenedUrl">
                             @ViewBag.ShortenedUrl
                         </a>
+
+                       
                     </div>
                 }
+                @if (ViewBag.ShortCode != null)
+{
+    <form asp-controller="Home"
+          asp-action="GenerateQRCode"
+          method="post"
+          class="mt-3">
+
+        <input type="hidden"
+               name="shortCode"
+               value="@ViewBag.ShortCode" />
+
+        <button type="submit" class="btn btn-outline-primary w-100">
+            QR Kod Oluştur
+        </button>
+    </form>
+}
+
+@if (ViewBag.QrCodeBase64 != null)
+{
+    <div class="text-center mt-4">
+        <h5>QR Kodunuz</h5>
+
+        <img src="data:image/png;base64,@ViewBag.QrCodeBase64"
+             alt="QR Kod"
+             class="img-fluid"
+             style="max-width: 220px;" />
+
+        <div class="mt-3">
+            <a href="data:image/png;base64,@ViewBag.QrCodeBase64"
+               download="@(ViewBag.ShortCode).png"
+               class="btn btn-success">
+                QR Kodunu İndir
+            </a>
+        </div>
+    </div>
+}
             </div>
         </div>
     </div>

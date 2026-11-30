@@ -27,13 +27,14 @@ app.UseRouting();
 
 app.UseAuthorization();
 
+
+
 // Kýsa baðlantý rotasý
 app.MapControllerRoute(
     name: "shortUrl",
-    pattern: "{code}",
+    pattern: "{code:length(7)}",
     defaults: new { controller = "Home", action = "RedirectToOriginal" });
 
-// Varsayýlan rota
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
