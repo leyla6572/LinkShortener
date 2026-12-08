@@ -1,0 +1,126 @@
+﻿@{
+    ViewData["Title"] = "İstatistikler";
+}
+
+<div class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>İstatistikler</h2>
+            <p class="text-muted">Link kısaltma sisteminin genel istatistikleri</p>
+        </div>
+
+        <a asp-controller="Admin"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Yönetici Paneline Dön
+        </a>
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Toplam Kısa Bağlantı</h6>
+                    <h2>@ViewBag.TotalLinks</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Toplam Tıklanma</h6>
+                    <h2>@ViewBag.TotalClicks</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <h5 class="mb-3">En Çok Tıklanan 5 Bağlantı</h5>
+
+            @if (ViewBag.MostClickedLinks != null &&
+            ViewBag.MostClickedLinks.Count > 0)
+            {
+                <table class="table table-bordered table-hover">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Kısa Kod</th>
+                            <th>Hedef URL</th>
+                            <th>Tıklanma Sayısı</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var link in ViewBag.MostClickedLinks)
+                        {
+                            <tr>
+                                <td>@link.ShortCode</td>
+                                <td>@link.OriginalUrl</td>
+                                <td>@link.ClickCount</td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    Henüz bağlantı istatistiği bulunmuyor.
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+            <h5 class="mb-3">Günlük Tıklanma İstatistikleri</h5>
+
+            <canvas id="dailyClicksChart"></canvas>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.DailyLabels));
+        const clickCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.DailyClickCounts));
+
+        const ctx = document.getElementById('dailyClicksChart');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Tıklanma Sayısı',
+                    data: clickCounts,
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+
+</div>
