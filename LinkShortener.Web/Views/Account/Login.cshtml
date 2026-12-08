@@ -1,0 +1,46 @@
+﻿
+@{
+    ViewData["Title"] = "Yönetici Girişi";
+}
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="card shadow-sm p-4" style="width: 100%; max-width: 420px;">
+
+        <h2 class="text-center mb-4">Yönetici Girişi</h2>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">
+                @ViewBag.Error
+            </div>
+        }
+
+        <form asp-controller="Account" asp-action="Login" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label for="username" class="form-label">Kullanıcı Adı</label>
+                <input type="text"
+                       class="form-control"
+                       id="username"
+                       name="username"
+                       required />
+            </div>
+
+            <div class="mb-3">
+                <label for="password" class="form-label">Parola</label>
+                <input type="password"
+                       class="form-control"
+                       id="password"
+                       name="password"
+                       required />
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+                Giriş Yap
+            </button>
+        </form>
+
+    </div>
+</div>
+

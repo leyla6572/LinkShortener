@@ -39,6 +39,18 @@ namespace LinkShortener.Web.Controllers
                 return View("Index");
             }
 
+            string domain = uri.Host.ToLower();
+
+            bool isBlocked = await _context.BlockedDomains
+                .AnyAsync(b => b.DomainName.ToLower() == domain && b.IsActive);
+
+            if (isBlocked)
+            {
+                ViewBag.Error = "Bu alan adý güvenlik nedeniyle engellenmiþtir.";
+                ViewBag.OriginalUrl = originalUrl;
+                return View("Index");
+            }
+
             // Benzersiz kýsa kod oluþturma
             string shortCode;
 

@@ -1,0 +1,62 @@
+﻿@{
+    ViewData["Title"] = "Yönetici Paneli";
+}
+
+<div class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Yönetici Paneli</h2>
+            <p class="text-muted">Link kısaltma sistemi yönetim ekranı</p>
+        </div>
+
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-danger">
+                Çıkış Yap
+            </button>
+        </form>
+    </div>
+
+    <hr />
+
+    <div class="row g-4 mt-2">
+
+        @* Bağlantı Yönetimi *@
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Bağlantı Yönetimi</h5>
+                    <p class="card-text">
+                        Sistemde oluşturulan kısa bağlantıları ve
+                        engellenen alan adlarını yönet.
+                    </p>
+
+                    <a asp-controller="Admin"
+                       asp-action="BlockedDomains"
+                       class="btn btn-primary">
+                        Bağlantıları Yönet
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        @* İstatistikler *@
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">İstatistikler</h5>
+                    <p class="card-text">
+                        Kısa bağlantıların tıklanma istatistiklerini
+                        görüntüle.
+                    </p>
+
+                    <button class="btn btn-primary" disabled>
+                        Yakında
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

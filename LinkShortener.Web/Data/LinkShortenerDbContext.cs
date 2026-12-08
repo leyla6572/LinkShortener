@@ -4,8 +4,9 @@ using LinkShortener.Web.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace LinkShortener.Web.Data;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
-public partial class LinkShortenerDbContext : DbContext
+public partial class LinkShortenerDbContext : IdentityDbContext
 {
     public LinkShortenerDbContext(DbContextOptions<LinkShortenerDbContext> options)
         : base(options)
@@ -26,6 +27,8 @@ public partial class LinkShortenerDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+
+        base.OnModelCreating(modelBuilder);
         modelBuilder.Entity<BlockedDomain>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__BlockedD__3214EC07012F7AB6");

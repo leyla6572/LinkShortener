@@ -1,0 +1,156 @@
+﻿@model List<LinkShortener.Web.Models.BlockedDomain>
+
+@{
+    ViewData["Title"] = "Engellenen Alan Adları";
+}
+
+<div class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Engellenen Alan Adları</h2>
+
+        <a asp-controller="Admin"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Yönetici Paneline Dön
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            @* Başarılı işlem mesajı *@
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["Success"]
+                </div>
+            }
+
+            @* Hata mesajı *@
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["Error"]
+                </div>
+            }
+
+            @* Yeni alan adı ekleme butonu *@
+            <button class="btn btn-primary mb-3"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#addDomainForm"
+                    aria-expanded="false"
+                    aria-controls="addDomainForm">
+                + Yeni Alan Adı Engelle
+            </button>
+
+            @* Açılır alan adı ekleme formu *@
+            <div class="collapse mb-4" id="addDomainForm">
+                <div class="card card-body">
+
+                    <h5 class="mb-3">Yeni Alan Adı Engelle</h5>
+
+                    <form asp-controller="Admin"
+                          asp-action="AddBlockedDomain"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label class="form-label">Alan Adı</label>
+                            <input type="text"
+                                   name="domainName"
+                                   class="form-control"
+                                   placeholder="ornek-site.com"
+                                   required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Açıklama</label>
+                            <input type="text"
+                                   name="reason"
+                                   class="form-control"
+                                   placeholder="Engelleme nedeni" />
+                        </div>
+
+                        <button type="submit" class="btn btn-danger">
+                            Kaydet ve Engelle
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+            <hr class="mb-4" />
+
+            @* Kayıtlı alan adları *@
+            @if (Model != null && Model.Any())
+            {
+                <table class="table table-bordered table-hover">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Alan Adı</th>
+                            <th>Açıklama</th>
+                            <th>Eklenme Tarihi</th>
+                            <th>Durum</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var domain in Model)
+                        {
+                            <tr>
+                                <td>@domain.DomainName</td>
+                                <td>@domain.Reason</td>
+                                <td>@domain.CreatedAt</td>
+                                <td>
+                                    @if (domain.IsActive)
+                                    {
+                                        <span class="badge bg-danger">Aktif</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">Pasif</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <form method="post" action="/Admin/ToggleBlockedDomain">
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden" name="id" value="@domain.Id" />
+
+                                        @if (domain.IsActive)
+                                        {
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                Pasif Yap
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="btn btn-danger btn-sm">
+                                                Aktif Yap
+                                            </button>
+                                        }
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    Henüz engellenmiş alan adı bulunmuyor.
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
