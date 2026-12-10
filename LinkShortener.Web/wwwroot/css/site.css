@@ -46,19 +46,3 @@ body {
     margin-top: 5px;
 }
 
-@media (max-width: 575.98px) {
-    .blocked-domains-header {
-        align-items: stretch !important;
-        flex-direction: column;
-        gap: 1rem;
-    }
-
-    .blocked-domains-header h2 {
-        margin-bottom: 0;
-    }
-
-    .blocked-domains-back {
-        width: 100%;
-    }
-}
-
