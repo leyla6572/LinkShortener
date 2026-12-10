@@ -6,12 +6,12 @@
 
 <div class="container mt-5">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="blocked-domains-header d-flex justify-content-between align-items-center mb-4">
         <h2>Engellenen Alan Adları</h2>
 
         <a asp-controller="Admin"
            asp-action="Index"
-           class="btn btn-secondary">
+           class="blocked-domains-back btn btn-secondary">
             Yönetici Paneline Dön
         </a>
     </div>
@@ -88,7 +88,8 @@
             @* Kayıtlı alan adları *@
             @if (Model != null && Model.Any())
             {
-                <table class="table table-bordered table-hover">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle mb-0">
 
                     <thead class="table-light">
                         <tr>
@@ -104,9 +105,9 @@
                         @foreach (var domain in Model)
                         {
                             <tr>
-                                <td>@domain.DomainName</td>
-                                <td>@domain.Reason</td>
-                                <td>@domain.CreatedAt</td>
+                            <td class="text-break">@domain.DomainName</td>
+                            <td class="text-break">@domain.Reason</td>
+                            <td class="text-nowrap">@domain.CreatedAt</td>
                                 <td>
                                     @if (domain.IsActive)
                                     {
@@ -142,7 +143,8 @@
                         }
                     </tbody>
 
-                </table>
+                    </table>
+                </div>
             }
             else
             {
