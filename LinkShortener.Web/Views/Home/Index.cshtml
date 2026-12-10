@@ -19,7 +19,7 @@
     <div class="row justify-content-center">
         <div class="col-md-8 col-lg-7">
             <div class="card shadow-sm p-4">
-                <form asp-controller="Home" asp-action="Shorten" method="post">
+                <form id="shortenForm" asp-controller="Home" asp-action="Shorten" method="post">
                     <div class="mb-3">
                         <label for="originalUrl" class="form-label fw-semibold">
                             Uzun URL adresini gir
@@ -50,76 +50,44 @@
                     </div>
                 }
 
+                <div id="qrSection">
+                    @if (ViewBag.ShortCode != null)
+                    {
+                        <form id="qrForm"
+                              asp-controller="Home"
+                              asp-action="GenerateQRCode"
+                              method="post"
+                              class="mt-3">
+                            <input type="hidden" name="shortCode" value="@ViewBag.ShortCode" />
 
-                @if (ViewBag.ShortenedUrl != null)
-                {
-                    <script>
-                        document.addEventListener("DOMContentLoaded", function () {
-                            const button = document.getElementById("shortenButton");
-                            const urlInput = document.getElementById("originalUrl");
+                            <button type="submit" id="qrButton" class="btn btn-outline-primary w-100">
+                                QR Kod Oluştur
+                            </button>
+                        </form>
+                    }
+                </div>
 
-                            button.textContent = "Kopyala";
-                            button.classList.add("copy-mode");
-                            button.type = "button";
+                <div id="qrResult">
+                    @if (ViewBag.QrCodeBase64 != null)
+                    {
+                        <div class="text-center mt-4">
+                            <h5>QR Kodunuz</h5>
 
-                            button.addEventListener("click", async function () {
+                            <img src="data:image/png;base64,@ViewBag.QrCodeBase64"
+                                 alt="QR Kod"
+                                 class="img-fluid"
+                                 style="max-width: 220px;" />
 
-                                if (button.classList.contains("copy-mode")) {
-                                    try {
-                                        await navigator.clipboard.writeText(urlInput.value);
-
-                                        urlInput.value = "";
-                                        urlInput.placeholder = "https://example.com/uzun-bir-link";
-
-                                        button.textContent = "Linki Kısalt";
-                                        button.classList.remove("copy-mode");
-                                        button.type = "submit";
-                                    }
-                                    catch (error) {
-                                        alert("Bağlantı kopyalanamadı. Lütfen tekrar deneyin.");
-                                    }
-                                }
-
-                            });
-                        });
-                    </script>
-                }
-                @if (ViewBag.ShortCode != null)
-{
-    <form asp-controller="Home"
-          asp-action="GenerateQRCode"
-          method="post"
-          class="mt-3">
-
-        <input type="hidden"
-               name="shortCode"
-               value="@ViewBag.ShortCode" />
-
-        <button type="submit" class="btn btn-outline-primary w-100">
-            QR Kod Oluştur
-        </button>
-    </form>
-}
-
-@if (ViewBag.QrCodeBase64 != null)
-{
-    <div class="text-center mt-4">
-        <h5>QR Kodunuz</h5>
-
-        <img src="data:image/png;base64,@ViewBag.QrCodeBase64"
-             alt="QR Kod"
-             class="img-fluid"
-             style="max-width: 220px;" />
-
-        <div class="mt-3">
-            <a href="data:image/png;base64,@ViewBag.QrCodeBase64"
-               download="@(ViewBag.ShortCode).png"
-               class="btn btn-success">
-                QR Kodunu İndir
-            </a>
-        </div>
-    </div>
-}
+                            <div class="mt-3">
+                                <a href="data:image/png;base64,@ViewBag.QrCodeBase64"
+                                   download="@(ViewBag.ShortCode).png"
+                                   class="btn btn-success">
+                                    QR Kodunu İndir
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
             </div>
         </div>
     </div>
@@ -163,6 +131,140 @@
 </style>
 
 <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const shortenForm = document.getElementById("shortenForm");
+        const shortenButton = document.getElementById("shortenButton");
+        const urlInput = document.getElementById("originalUrl");
+        const qrSection = document.getElementById("qrSection");
+        const qrResult = document.getElementById("qrResult");
+
+        function setShortenMode() {
+            shortenButton.type = "submit";
+            shortenButton.textContent = "Linki Kısalt";
+            shortenButton.classList.remove("copy-mode");
+        }
+
+        function setCopyMode() {
+            shortenButton.type = "button";
+            shortenButton.textContent = "Kopyala";
+            shortenButton.classList.add("copy-mode");
+        }
+
+        function setQrCreateMode() {
+            const button = document.getElementById("qrButton");
+            if (button) {
+                button.type = "submit";
+                button.textContent = "QR Kod Oluştur";
+            }
+        }
+
+        function setQrCloseMode() {
+            const button = document.getElementById("qrButton");
+            if (button) {
+                button.type = "button";
+                button.textContent = "QR Kodu Kapat";
+            }
+        }
+
+        async function postForm(form) {
+            const response = await fetch(form.action, {
+                method: "POST",
+                body: new FormData(form),
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            });
+
+            if (!response.ok) {
+                throw new Error("İşlem tamamlanamadı.");
+            }
+
+            return response.text();
+        }
+
+        function bindQrForm() {
+            const form = document.getElementById("qrForm");
+            const button = document.getElementById("qrButton");
+
+            if (!form || !button) {
+                return;
+            }
+
+            form.addEventListener("submit", async function (event) {
+                event.preventDefault();
+
+                try {
+                    const html = await postForm(form);
+                    const responseDocument = new DOMParser().parseFromString(html, "text/html");
+                    const responseQrResult = responseDocument.getElementById("qrResult");
+
+                    qrResult.innerHTML = responseQrResult ? responseQrResult.innerHTML : "";
+                    setQrCloseMode();
+                } catch (error) {
+                    alert("QR kod oluşturulamadı. Lütfen tekrar deneyin.");
+                }
+            });
+
+            button.addEventListener("click", function (event) {
+                if (button.textContent.trim() === "QR Kodu Kapat") {
+                    event.preventDefault();
+                    qrResult.innerHTML = "";
+                    setQrCreateMode();
+                }
+            });
+        }
+
+        shortenForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            try {
+                const html = await postForm(shortenForm);
+                const responseDocument = new DOMParser().parseFromString(html, "text/html");
+                const responseInput = responseDocument.getElementById("originalUrl");
+                const responseQrSection = responseDocument.getElementById("qrSection");
+
+                urlInput.value = responseInput ? responseInput.value : "";
+                qrSection.innerHTML = responseQrSection ? responseQrSection.innerHTML : "";
+                qrResult.innerHTML = "";
+
+                if (document.getElementById("qrForm")) {
+                    bindQrForm();
+                    setQrCreateMode();
+                    setCopyMode();
+                } else {
+                    setShortenMode();
+                }
+            } catch (error) {
+                alert("Bağlantı kısaltılamadı. Lütfen tekrar deneyin.");
+            }
+        });
+
+        shortenButton.addEventListener("click", async function () {
+            if (!shortenButton.classList.contains("copy-mode")) {
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(urlInput.value);
+                urlInput.value = "";
+                qrSection.innerHTML = "";
+                qrResult.innerHTML = "";
+                setShortenMode();
+            } catch (error) {
+                alert("Bağlantı kopyalanamadı. Lütfen tekrar deneyin.");
+            }
+        });
+
+        if (document.getElementById("qrForm")) {
+            bindQrForm();
+            setCopyMode();
+
+            if (qrResult.querySelector("img")) {
+                setQrCloseMode();
+            } else {
+                setQrCreateMode();
+            }
+        }
+    });
+
     const words = [
         { text: "Linkler.", color: "#ff8c42" },
         { text: "QR kodları.", color: "#20bfc1" }
