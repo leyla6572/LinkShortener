@@ -20,3 +20,29 @@ html {
 body {
   margin-bottom: 60px;
 }
+
+.logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.logo-name {
+    font-size: 27px;
+    font-weight: 800;
+    color: #26364a;
+    letter-spacing: -1px;
+}
+
+    .logo-name span {
+        color: #20bfc1;
+    }
+
+.logo-subtitle {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #64748b;
+    margin-top: 5px;
+}
+

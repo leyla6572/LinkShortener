@@ -12,20 +12,32 @@
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">LinkShortener.Web</a>
+                <a class="navbar-brand d-flex align-items-center gap-2"
+                   asp-area=""
+                   asp-controller="Home"
+                   asp-action="Index">
+
+                    <svg width="55" height="55" viewBox="0 0 64 64" fill="none">
+                        <path d="M25 22L18 29C13 34 13 41 18 46C23 51 30 51 35 46L42 39"
+                              stroke="#20bfc1" stroke-width="6" stroke-linecap="round" />
+
+                        <path d="M39 42L46 35C51 30 51 23 46 18C41 13 34 13 29 18L22 25"
+                              stroke="#ff8c42" stroke-width="6" stroke-linecap="round" />
+
+                        <circle cx="10" cy="17" r="4" fill="#20bfc1" />
+                        <circle cx="54" cy="49" r="4" fill="#ff8c42" />
+                    </svg>
+
+                    <span class="logo-text">
+                        <span class="logo-name">Link<span>Shortener</span></span>
+                        <span class="logo-subtitle">LİNK KISALTMA SERVİSİ</span>
+                    </span>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
                 </div>
             </div>
         </nav>
@@ -38,7 +50,7 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - LinkShortener.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2026 - LinkShortener - 
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

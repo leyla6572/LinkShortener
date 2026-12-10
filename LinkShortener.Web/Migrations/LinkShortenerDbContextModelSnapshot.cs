@@ -86,42 +86,6 @@ namespace LinkShortener.Web.Migrations
                     b.ToTable("ClickLogs");
                 });
 
-            modelBuilder.Entity("LinkShortener.Web.Models.LinkReport", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ReportReason")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<string>("ReportStatus")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)")
-                        .HasDefaultValue("Pending");
-
-                    b.Property<DateTime>("ReportedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2")
-                        .HasDefaultValueSql("(getdate())");
-
-                    b.Property<int>("UrlId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id")
-                        .HasName("PK__LinkRepo__3214EC074E97EA8B");
-
-                    b.HasIndex("UrlId");
-
-                    b.ToTable("LinkReports");
-                });
-
             modelBuilder.Entity("LinkShortener.Web.Models.LinkStatistic", b =>
                 {
                     b.Property<int>("Id")
@@ -425,17 +389,6 @@ namespace LinkShortener.Web.Migrations
                     b.Navigation("Url");
                 });
 
-            modelBuilder.Entity("LinkShortener.Web.Models.LinkReport", b =>
-                {
-                    b.HasOne("LinkShortener.Web.Models.Url", "Url")
-                        .WithMany("LinkReports")
-                        .HasForeignKey("UrlId")
-                        .IsRequired()
-                        .HasConstraintName("FK_LinkReports_Urls");
-
-                    b.Navigation("Url");
-                });
-
             modelBuilder.Entity("LinkShortener.Web.Models.LinkStatistic", b =>
                 {
                     b.HasOne("LinkShortener.Web.Models.Url", "Url")
@@ -512,8 +465,6 @@ namespace LinkShortener.Web.Migrations
             modelBuilder.Entity("LinkShortener.Web.Models.Url", b =>
                 {
                     b.Navigation("ClickLogs");
-
-                    b.Navigation("LinkReports");
 
                     b.Navigation("LinkStatistics");
 

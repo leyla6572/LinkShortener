@@ -17,7 +17,7 @@ public partial class Url
 
     public virtual ICollection<ClickLog> ClickLogs { get; set; } = new List<ClickLog>();
 
-    public virtual ICollection<LinkReport> LinkReports { get; set; } = new List<LinkReport>();
+   
 
     public virtual ICollection<LinkStatistic> LinkStatistics { get; set; } = new List<LinkStatistic>();
 

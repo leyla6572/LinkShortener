@@ -17,7 +17,7 @@ public partial class LinkShortenerDbContext : IdentityDbContext
 
     public virtual DbSet<ClickLog> ClickLogs { get; set; }
 
-    public virtual DbSet<LinkReport> LinkReports { get; set; }
+   
 
     public virtual DbSet<LinkStatistic> LinkStatistics { get; set; }
 
@@ -57,21 +57,7 @@ public partial class LinkShortenerDbContext : IdentityDbContext
                 .HasConstraintName("FK_ClickLogs_Urls");
         });
 
-        modelBuilder.Entity<LinkReport>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__LinkRepo__3214EC074E97EA8B");
-
-            entity.Property(e => e.ReportReason).HasMaxLength(500);
-            entity.Property(e => e.ReportStatus)
-                .HasMaxLength(30)
-                .HasDefaultValue("Pending");
-            entity.Property(e => e.ReportedAt).HasDefaultValueSql("(getdate())");
-
-            entity.HasOne(d => d.Url).WithMany(p => p.LinkReports)
-                .HasForeignKey(d => d.UrlId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_LinkReports_Urls");
-        });
+      
 
         modelBuilder.Entity<LinkStatistic>(entity =>
         {

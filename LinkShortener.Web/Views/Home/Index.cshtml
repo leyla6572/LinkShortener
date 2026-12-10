@@ -6,6 +6,11 @@
 <div class="container mt-5">
     <div class="text-center mb-5">
         <h1 class="display-4 fw-bold">LinkShortener</h1>
+
+        <h2 class="fw-bold mt-3 mb-3">
+            <span id="animatedText"></span><span class="typing-cursor">|</span>
+        </h2>
+
         <p class="lead text-muted">
             Uzun bağlantılarını saniyeler içinde kısalt!
         </p>
@@ -20,18 +25,22 @@
                             Uzun URL adresini gir
                         </label>
 
-                        <input type="url"
-                               class="form-control form-control-lg"
-                               id="originalUrl"
-                               name="originalUrl"
-                               value="@ViewBag.OriginalUrl"
-                               placeholder="https://example.com/uzun-bir-link"
-                               required>
-                    </div>
+                        <div class="input-group">
+                            <input type="url"
+                                   class="form-control form-control-lg"
+                                   id="originalUrl"
+                                   name="originalUrl"
+                                   value="@(ViewBag.ShortenedUrl ?? ViewBag.OriginalUrl)"
+                                   placeholder="https://example.com/uzun-bir-link"
+                                   required>
 
-                    <button type="submit" class="btn btn-primary btn-lg w-100">
-                        Linki Kısalt
-                    </button>
+                            <button type="submit"
+                                    id="shortenButton"
+                                    class=" btn btn-lg shorten-btn">
+                                Linki Kısalt
+                            </button>
+                        </div>
+                    </div>
                 </form>
 
                 @if (ViewBag.Error != null)
@@ -41,17 +50,39 @@
                     </div>
                 }
 
+
                 @if (ViewBag.ShortenedUrl != null)
                 {
-                    <div class="alert alert-success mt-3">
-                        <p class="mb-2">Kısa bağlantınız:</p>
+                    <script>
+                        document.addEventListener("DOMContentLoaded", function () {
+                            const button = document.getElementById("shortenButton");
+                            const urlInput = document.getElementById("originalUrl");
 
-                        <a href="@ViewBag.ShortenedUrl">
-                            @ViewBag.ShortenedUrl
-                        </a>
+                            button.textContent = "Kopyala";
+                            button.classList.add("copy-mode");
+                            button.type = "button";
 
-                       
-                    </div>
+                            button.addEventListener("click", async function () {
+
+                                if (button.classList.contains("copy-mode")) {
+                                    try {
+                                        await navigator.clipboard.writeText(urlInput.value);
+
+                                        urlInput.value = "";
+                                        urlInput.placeholder = "https://example.com/uzun-bir-link";
+
+                                        button.textContent = "Linki Kısalt";
+                                        button.classList.remove("copy-mode");
+                                        button.type = "submit";
+                                    }
+                                    catch (error) {
+                                        alert("Bağlantı kopyalanamadı. Lütfen tekrar deneyin.");
+                                    }
+                                }
+
+                            });
+                        });
+                    </script>
                 }
                 @if (ViewBag.ShortCode != null)
 {
@@ -93,3 +124,83 @@
         </div>
     </div>
 </div>
+
+<style>
+    .typing-cursor {
+        display: inline-block;
+        color: #ff8c42;
+        animation: blink 0.7s infinite;
+        font-weight: 400;
+    }
+
+    @@keyframes blink {
+        50% {
+            opacity: 0;
+        }
+    }
+
+    .shorten-btn {
+        background-color: #ff8c42;
+        color: white;
+        border: none;
+        transition: background-color 0.3s ease;
+    }
+
+        .shorten-btn:hover {
+            background-color: #f0782e;
+            color: white;
+        }
+
+        .shorten-btn.copy-mode {
+            background-color: #20bfc1;
+            color: white;
+        }
+
+            .shorten-btn.copy-mode:hover {
+                background-color: #159fa1;
+                color: white;
+            }
+</style>
+
+<script>
+    const words = [
+        { text: "Linkler.", color: "#ff8c42" },
+        { text: "QR kodları.", color: "#20bfc1" }
+    ];
+    let wordIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+
+    function typeEffect() {
+        const currentWord = words[wordIndex].text;
+
+        const animatedText = document.getElementById("animatedText");
+        const cursor = document.querySelector(".typing-cursor");
+
+        animatedText.style.color = words[wordIndex].color;
+        cursor.style.color = words[wordIndex].color;
+
+        if (!isDeleting) {
+            animatedText.textContent = currentWord.substring(0, charIndex + 1);
+            charIndex++;
+
+            if (charIndex === currentWord.length) {
+                isDeleting = true;
+                setTimeout(typeEffect, 1200);
+                return;
+            }
+        } else {
+            animatedText.textContent = currentWord.substring(0, charIndex - 1);
+            charIndex--;
+
+            if (charIndex === 0) {
+                isDeleting = false;
+                wordIndex = (wordIndex + 1) % words.length;
+            }
+        }
+
+        setTimeout(typeEffect, isDeleting ? 70 : 120);
+    }
+
+    document.addEventListener("DOMContentLoaded", typeEffect);
+</script>
