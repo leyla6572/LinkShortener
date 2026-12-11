@@ -1,9 +1,11 @@
 
 using LinkShortener.Web.Data;
-using Microsoft.EntityFrameworkCore;
+using LinkShortener.Web.Services;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddHttpClient<ISafeBrowsingService, GoogleSafeBrowsingService>();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();

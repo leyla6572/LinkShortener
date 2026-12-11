@@ -43,12 +43,13 @@
                     </div>
                 </form>
 
-                @if (ViewBag.Error != null)
-                {
-                    <div class="alert alert-danger mt-3">
+                <div id="errorMessage"
+                     class="@(ViewBag.Error != null ? "alert alert-danger mt-3" : "")">
+                    @if (ViewBag.Error != null)
+                    {
                         @ViewBag.Error
-                    </div>
-                }
+                    }
+                </div>
 
                 <div id="qrSection">
                     @if (ViewBag.ShortCode != null)
@@ -137,6 +138,7 @@
         const urlInput = document.getElementById("originalUrl");
         const qrSection = document.getElementById("qrSection");
         const qrResult = document.getElementById("qrResult");
+                const errorMessage = document.getElementById("errorMessage");
 
         function setShortenMode() {
             shortenButton.type = "submit";
@@ -220,10 +222,16 @@
                 const responseDocument = new DOMParser().parseFromString(html, "text/html");
                 const responseInput = responseDocument.getElementById("originalUrl");
                 const responseQrSection = responseDocument.getElementById("qrSection");
+                const responseError = responseDocument.querySelector(".alert-danger");
 
                 urlInput.value = responseInput ? responseInput.value : "";
                 qrSection.innerHTML = responseQrSection ? responseQrSection.innerHTML : "";
                 qrResult.innerHTML = "";
+
+                if (errorMessage) {
+                    errorMessage.innerHTML = responseError ? responseError.innerHTML : "";
+                    errorMessage.className = responseError ? "alert alert-danger mt-3" : "";
+                }
 
                 if (document.getElementById("qrForm")) {
                     bindQrForm();

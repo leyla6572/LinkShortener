@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 using QRCoder;
+using LinkShortener.Web.Services;
 
 namespace LinkShortener.Web.Controllers
 {
@@ -12,13 +13,16 @@ namespace LinkShortener.Web.Controllers
     {
         private readonly ILogger<HomeController> _logger;
         private readonly LinkShortenerDbContext _context;
+        private readonly ISafeBrowsingService _safeBrowsingService;
 
         public HomeController(
             ILogger<HomeController> logger,
-            LinkShortenerDbContext context)
+            LinkShortenerDbContext context,
+            ISafeBrowsingService safeBrowsingService)
         {
             _logger = logger;
             _context = context;
+            _safeBrowsingService = safeBrowsingService;
         }
 
         public IActionResult Index()
@@ -28,7 +32,9 @@ namespace LinkShortener.Web.Controllers
        
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Shorten(string originalUrl)
+        public async Task<IActionResult> Shorten(
+            string originalUrl,
+            CancellationToken cancellationToken = default)
         {
             // URL kontrolü
             if (!Uri.TryCreate(originalUrl, UriKind.Absolute, out Uri? uri) ||
@@ -48,6 +54,22 @@ namespace LinkShortener.Web.Controllers
             {
                 ViewBag.Error = "Bu alan adý güvenlik nedeniyle engellenmiþtir.";
                 ViewBag.OriginalUrl = originalUrl;
+                return View("Index");
+            }
+
+            var safeBrowsingResult = await _safeBrowsingService.CheckUrlAsync(
+                originalUrl,
+                cancellationToken);
+
+            if (safeBrowsingResult.Status == SafeBrowsingCheckStatus.Threat)
+            {
+                ViewBag.Error = "Bu URL güvenlik nedeniyle kýsaltýlamýyor.";
+                return View("Index");
+            }
+
+            if (safeBrowsingResult.Status == SafeBrowsingCheckStatus.Failed)
+            {
+                ViewBag.Error = "Güvenlik kontrolü þu anda yapýlamýyor. Lütfen daha sonra tekrar deneyin.";
                 return View("Index");
             }
 
