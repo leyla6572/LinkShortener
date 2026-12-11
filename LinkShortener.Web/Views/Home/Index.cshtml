@@ -176,7 +176,9 @@
             });
 
             if (!response.ok) {
-                throw new Error("İşlem tamamlanamadı.");
+                const error = new Error("İşlem tamamlanamadı.");
+                error.status = response.status;
+                throw error;
             }
 
             return response.text();
@@ -241,7 +243,12 @@
                     setShortenMode();
                 }
             } catch (error) {
-                alert("Bağlantı kısaltılamadı. Lütfen tekrar deneyin.");
+                if (error.status === 429 && errorMessage) {
+                    errorMessage.textContent = "İstek sınırına ulaşıldı! Çok fazla istek gönderildi. Lütfen biraz bekleyip tekrar deneyin.";
+                    errorMessage.className = "alert alert-danger mt-3";
+                } else {
+                    alert("Bağlantı kısaltılamadı. Lütfen tekrar deneyin.");
+                }
             }
         });
 

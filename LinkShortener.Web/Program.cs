@@ -2,13 +2,77 @@
 using LinkShortener.Web.Data;
 using LinkShortener.Web.Services;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.EntityFrameworkCore;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddHttpClient<ISafeBrowsingService, GoogleSafeBrowsingService>();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+    {
+        var logger = context.RequestServices
+            .GetRequiredService<ILoggerFactory>()
+            .CreateLogger("RateLimiting");
+        var endpoint = context.GetEndpoint();
+        var action = endpoint?.Metadata
+            .GetMetadata<ControllerActionDescriptor>();
+        var ipAddress =
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+        logger.LogInformation(
+            "Rate limit tanýlama: Method={Method}, Path={Path}, EndpointNull={EndpointNull}, " +
+            "DescriptorFound={DescriptorFound}, Controller={Controller}, Action={Action}, " +
+            "RemoteIp={RemoteIp}",
+            context.Request.Method,
+            context.Request.Path,
+            endpoint is null,
+            action is not null,
+            action?.ControllerName ?? "-",
+            action?.ActionName ?? "-",
+            ipAddress);
+
+        if (context.Request.Method == HttpMethods.Post &&
+            action?.ControllerName == "Home" &&
+            action.ActionName == "Shorten")
+        {
+            logger.LogInformation(
+                "Rate limit tanýlama: sýnýrlama dalý seçildi. Controller={Controller}, Action={Action}, RemoteIp={RemoteIp}",
+                action.ControllerName,
+                action.ActionName,
+                ipAddress);
+
+            return RateLimitPartition.GetFixedWindowLimiter(
+                ipAddress,
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 10,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                    AutoReplenishment = true
+                });
+        }
+
+        logger.LogInformation(
+            "Rate limit tanýlama: GetNoLimiter dalý seçildi. Controller={Controller}, Action={Action}, RemoteIp={RemoteIp}",
+            action?.ControllerName ?? "-",
+            action?.ActionName ?? "-",
+            ipAddress);
+
+        return RateLimitPartition.GetNoLimiter("excluded");
+    });
+
+    options.OnRejected = (context, _) =>
+    {
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        return ValueTask.CompletedTask;
+    };
+});
 
 builder.Services.AddDbContext<LinkShortenerDbContext>(options =>
     options.UseSqlServer(
@@ -97,6 +161,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 
 app.UseAuthorization();
